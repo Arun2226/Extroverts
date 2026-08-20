@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Everything visual lives in utility classes on the components. This file only
+   holds the handful of things Tailwind has no utility for: global element
+   defaults, and two effects that need real CSS (a scrollbar-free layout shift
+   guard and the animated ellipsis).
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-ink font-sans text-white antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    @apply bg-brand text-white;
+  }
+
+  /* Keyboard focus only — pointer users don't get a ring. */
+  :focus-visible {
+    @apply outline-2 outline-offset-[3px] outline-brand rounded-md;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Animated "…" after LOCATION. Keyframes that change `content` can't be
+     expressed as utilities, so it stays here. */
+  .ellipsis::after {
+    content: '';
+    animation: ellipsis 1.4s steps(4, end) infinite;
+  }
+
+  @keyframes ellipsis {
+    0% {
+      content: '';
+    }
+    25% {
+      content: '.';
+    }
+    50% {
+      content: '..';
+    }
+    75%,
+    100% {
+      content: '...';
+    }
+  }
+
+  /* Confetti. Declared here because the pieces get randomised inline styles
+     rather than an `animate-*` utility, so Tailwind would tree-shake it. */
+  @keyframes fall {
+    0% {
+      transform: translateY(-12vh) rotate(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(108vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  /* Dynamic viewport height with a static fallback for older Safari. */
+  .min-h-screen-d {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .max-h-sheet {
+    max-height: 86vh;
+    max-height: 86dvh;
+  }
+}
